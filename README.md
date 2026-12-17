@@ -26,7 +26,7 @@ To use an existing MongoDB instance, set `MONGODB_URI` in your shell before star
 3. Check **Overdue** for late items. An item due today stays under **On loan** until midnight in India.
 4. Select **Return** when the item comes back. The clock icon shows the current loan and the last 20 returns.
 
-<img src="docs/mobile.png" width="310" alt="Mobile checkout form">
+<img src="docs/mobile.png" width="310" alt="Mobile inventory">
 
 ## How a loan works
 
@@ -57,4 +57,12 @@ This is a single-desk tool with no accounts or access control. Keep it on localh
 
 ## Development tools
 
-Codex assisted with the React interface, MongoDB operations and automated tests. Code0 was installed in a separate VS Code profile. Workspace trust was pending, so no Code0-assisted development activities are claimed.
+Codex assisted with implementation and tests. VS Code stayed in Restricted Mode, so the Code0 work used the local indexer bundled with the Frigga Code0 2.3.4 extension, run directly from Node. No Code0 chat session was used.
+
+| Task | What Code0 showed | Independent check and outcome |
+| --- | --- | --- |
+| Redesign the equipment rows | The symbol index located `GearRow` in `src/main.jsx` and the form in `src/Editor.jsx`. | Checked the JSX before changing the row layout. The browser test still completed checkout and return. Screenshots helped catch a visible edge in the mobile illustration. |
+| Review date handling | The import graph linked both React views and the server to `shared.js`. | Read the date helpers and added a test one second before and exactly at midnight in India. Both dates matched the intended calendar day. |
+| Check API coverage | The route catalog listed one GET and three POST handlers. The HTTP call list also included `Asia/Kolkata`, which is a time zone. | Compared the routes against Express and the request helper. Added checks for an unknown endpoint and a malformed return ID, then verified the active loan stayed intact in MongoDB. |
+
+After the redesign, a second index run on `2adedd8` reported 13 resolved internal links and zero unresolved links. The index did not identify MongoDB operations, so database behavior was checked through the integration suite.
