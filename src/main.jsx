@@ -90,10 +90,10 @@ function App() {
         </div>
       </header>
       <main className="wrap">
-        <div className="row intro">
+        <div className="intro">
           <div>
             <small>STUDIO INVENTORY</small>
-            <h1>Equipment</h1>
+            <h1>Equipment shelf</h1>
           </div>
           <button
             className="primary"
@@ -168,7 +168,7 @@ function GearRow({ item, today, open }) {
   const state = status(item, today)
   const action = item.loan ? 'Return' : 'Check out'
   return (
-    <article className="grid">
+    <article className="grid" data-available={!item.loan}>
       <div className="gear">
         <i className={item.category}>
           <Icon />
@@ -183,7 +183,19 @@ function GearRow({ item, today, open }) {
       <div>
         <span className={'pill c' + filters.indexOf(state)}>{state}</span>
       </div>
-      <span className="borrower">{item.loan?.borrower || '—'}</span>
+      <span className="borrower">
+        {item.loan && (
+          <b aria-hidden="true">
+            {item.loan.borrower
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((word) => Array.from(word)[0])
+              .join('')
+              .toUpperCase()}
+          </b>
+        )}
+        <span>{item.loan?.borrower || '—'}</span>
+      </span>
       <span className={state === 'Overdue' ? 'late' : ''}>
         {item.loan ? (item.loan.due === today ? 'Today' : format(item.loan.due)) : '—'}
       </span>

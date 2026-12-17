@@ -63,3 +63,17 @@ test('a loan becomes overdue the day after its deadline', () => {
   assert.equal(status(item, day()), 'On loan')
   assert.equal(status(item, day(1)), 'Overdue')
 })
+
+test('the API returns JSON for unknown routes and invalid return IDs', async () => {
+  await api.get('/api/unknown').expect('Content-Type', /json/).expect(404)
+  await add('E').expect(201)
+  const { body } = await checkout('E').expect(200)
+  await checkin('E', { $ne: null }).expect(400)
+  assert.equal((await items.findOne({ _id: 'E' })).loan.id, body.loan.id)
+})
+
+test('calendar formatting follows midnight in India', async () => {
+  const { format } = await import('../shared.js')
+  assert.equal(format('2026-12-17T18:29:59Z'), '17 Dec 2026')
+  assert.equal(format('2026-12-17T18:30:00Z'), '18 Dec 2026')
+})
