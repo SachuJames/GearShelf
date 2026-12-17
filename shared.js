@@ -6,3 +6,11 @@ export function status(item, today) {
   if (!item.loan) return 'Available'
   return item.loan.due < today ? 'Overdue' : 'On loan'
 }
+
+export const format = (date) =>
+  new Date(date).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  })

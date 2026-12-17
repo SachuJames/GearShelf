@@ -18,8 +18,9 @@ after(async () => {
   await db?.stop()
 })
 
-const add = tag => api.post('/api/items').send({ name: '  Lens ', tag, category: 'Camera' })
-const checkout = (tag, due = day()) => api.post('/api/items/' + tag + '/checkout').send({ borrower: 'Sam', due })
+const add = (tag) => api.post('/api/items').send({ name: '  Lens ', tag, category: 'Camera' })
+const checkout = (tag, due = day()) =>
+  api.post('/api/items/' + tag + '/checkout').send({ borrower: 'Sam', due })
 const checkin = (tag, id) => api.post('/api/items/' + tag + '/return').send({ id })
 
 test('normalizes names and enforces unique tags', async () => {
@@ -42,7 +43,7 @@ test('invalid inputs leave the shelf unchanged', async () => {
 test('only one competing checkout succeeds', async () => {
   await add('C').expect(201)
   const results = await Promise.all([checkout('C'), checkout('C')])
-  assert.deepEqual(results.map(r => r.status).sort(), [200, 409])
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409])
 })
 
 test('a stale return cannot close the next loan', async () => {
@@ -54,7 +55,7 @@ test('a stale return cannot close the next loan', async () => {
   const { body: second } = await checkout('D').expect(200)
   await checkin('D', first.loan.id).expect(409)
   const list = await api.get('/api/items').expect(200)
-  assert.equal(list.body.find(item => item._id === 'D').loan.id, second.loan.id)
+  assert.equal(list.body.find((item) => item._id === 'D').loan.id, second.loan.id)
 })
 
 test('a loan becomes overdue the day after its deadline', () => {

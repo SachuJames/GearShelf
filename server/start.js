@@ -18,7 +18,7 @@ const client = new MongoClient(process.env.MONGODB_URI || local.getUri())
 await client.connect()
 const items = client.db('gearshelf').collection('items')
 
-if (local && !await items.countDocuments()) {
+if (local && !(await items.countDocuments())) {
   const gear = [
     ['Sony α7 IV', 'Camera'],
     ['RØDE Wireless GO II', 'Audio', 'Anya Roy', 2],
@@ -27,19 +27,37 @@ if (local && !await items.countDocuments()) {
     ['Fujifilm X-T5', 'Camera', 'Maya Thomas', 3],
     ['SanDisk Extreme SSD', 'Accessories'],
     ['Audio-Technica M50x', 'Audio'],
-    ['iPad Pro 11″', 'Computer', 'Dev Rao', 0]
+    ['iPad Pro 11″', 'Computer', 'Dev Rao', 0],
   ]
-  await items.insertMany(gear.map(([name, category, borrower, offset], i) => ({
-    _id: 'GS-10' + (i + 1), name, category, history: [], created: new Date(),
-    loan: borrower ? { id: crypto.randomUUID(), borrower, due: day(offset), out: new Date(Date.now() - 3 * 86400000) } : null
-  })))
+  await items.insertMany(
+    gear.map(([name, category, borrower, offset], i) => ({
+      _id: 'GS-10' + (i + 1),
+      name,
+      category,
+      history: [],
+      created: new Date(),
+      loan: borrower
+        ? {
+            id: crypto.randomUUID(),
+            borrower,
+            due: day(offset),
+            out: new Date(Date.now() - 3 * 86400000),
+          }
+        : null,
+    })),
+  )
 }
 
 const app = createApp(items)
 if (prod) app.use(express.static('dist'))
 else {
   const { createServer } = await import('vite')
-  const vite = await createServer({ server: { middlewareMode: true, fs: { deny: ['**/.data/**', '**/.env*', '**/.git/**', '**/*.{crt,pem}'] } } })
+  const vite = await createServer({
+    server: {
+      middlewareMode: true,
+      fs: { deny: ['**/.data/**', '**/.env*', '**/.git/**', '**/*.{crt,pem}'] },
+    },
+  })
   app.use(vite.middlewares)
 }
 const port = Number(process.env.PORT || 4100)

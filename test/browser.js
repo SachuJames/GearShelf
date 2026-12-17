@@ -18,7 +18,7 @@ try {
   page.setDefaultTimeout(5000)
   page.on('pageerror', console.error)
   await page.goto('http://127.0.0.1:' + server.address().port)
-  const button = name => page.getByRole('button', { name, exact: true }).click()
+  const button = (name) => page.getByRole('button', { name, exact: true }).click()
   const submit = () => page.locator('form button').click()
   await button('Add gear')
   await page.getByLabel('Equipment name').fill('Travel camera')
